@@ -21,4 +21,4 @@ fun main(){
     create_new_popup(title, message);
 }
 
-main()
+main()!

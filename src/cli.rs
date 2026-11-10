@@ -57,18 +57,14 @@ pub fn parse_cli() -> Result<(), RuntimeSignal> {
             artifact,
         } => match file_opt {
             Some(file) => {
-                let _result = {
-                    if artifact {
-                        run_artifact(&file)
-                    } else {
-                        run_script(&file)
-                    }
-                };
-
-                Ok(())
+                if artifact {
+                    run_artifact(&file)
+                } else {
+                    run_script(&file)
+                }
             }
             None => {
-                //todo run main.aloe
+                //TODO: run main.aloe
                 Ok(())
             }
         },
@@ -80,20 +76,17 @@ pub fn parse_cli() -> Result<(), RuntimeSignal> {
             output_dir,
         } => {
             if let Some(output_dir) = output_dir {
-                html_document_a_project(file, output_dir)?;
-                return Ok(());
+                return html_document_a_project(file, output_dir);
             }
             if html {
-                html_document_a_single_file(file)?;
+                html_document_a_single_file(file)
             } else if json {
-                json_document_a_single_file(file)?;
+                json_document_a_single_file(file)
+            } else {
+                Ok(())
             }
-            Ok(())
         }
-        Command::Build { file, out } => {
-            write_artifact_to_file(file, out, BuildFlag::SizeOptimized)?;
-            Ok(())
-        }
+        Command::Build { file, out } => write_artifact_to_file(file, out, BuildFlag::SizeOptimized),
         Command::Repl => {
             start_repl();
             Ok(())

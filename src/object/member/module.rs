@@ -55,8 +55,9 @@ impl ModuleObject {
             other_type => Err(RuntimeSignal::Panic(PanicObj::new(
                 PanicType::NonfunctionalObjectCalled,
                 format!(
-                    "'{}' is not callable. It cannot be called.",
-                    other_type.inspect()
+                    "'{}' ({}) is not callable. It cannot be called.",
+                    other_type.inspect(),
+                    other_type.get_type()
                 ),
                 state.clone(),
             ))),

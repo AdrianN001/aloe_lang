@@ -75,6 +75,31 @@ impl TCPSocketWrapper {
         Ok(Self { stream, addr })
     }
 
+    pub fn new_with_connect_timeout(
+        addr: String,
+        port: u16,
+        timeout: std::time::Duration,
+        state: StateRef,
+    ) -> Result<Self, ObjectRef> {
+        let stream = match std::net::TcpStream::connect_timeout(
+            &format!("{}:{}", addr, port).parse().unwrap(),
+            timeout,
+        ) {
+            Ok(stream) => stream,
+            Err(e) => {
+                return Err(new_objectref(Object::new_error(
+                    ErrorType::SocketConnect,
+                    format!("Failed to connect to TCP server with timeout: {}", e),
+                    state,
+                )));
+            }
+        };
+        let addr = stream
+            .peer_addr()
+            .unwrap_or_else(|_| SocketAddr::from(([0, 0, 0, 0], 0)));
+        Ok(Self { stream, addr })
+    }
+
     pub fn type_name(&self) -> String {
         "<native object 'TCPSocketWrapper'>".into()
     }

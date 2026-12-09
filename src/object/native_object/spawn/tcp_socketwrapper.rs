@@ -8,12 +8,18 @@ use crate::object::{
 };
 
 impl Spawnable for TCPSocketWrapper {
+    /*
+       expected args:
+       0: address (str)
+       1: port (int)
+       2: optional timeout as milliseconds (int)
+    */
     fn spawn(args: &[ObjectRef], state: StateRef) -> Result<ObjectRef, RuntimeSignal> {
-        if args.len() != 2 {
+        if args.len() < 2 {
             return Err(RuntimeSignal::Panic(PanicObj::new(
                 PanicType::WrongArgumentCount,
                 format!(
-                    "unexpected number of parameter for __tcp_connect(). Expected: 2, got: '{}'",
+                    "unexpected number of parameter for __tcp_connect(). Expected: 2-3, got: '{}'",
                     args.len()
                 ),
                 state,
@@ -62,9 +68,39 @@ impl Spawnable for TCPSocketWrapper {
             }
         };
 
-        let wrapper = match TCPSocketWrapper::new_with_connect(addr, port_as_u16, state) {
-            Ok(wrapper) => wrapper,
-            Err(err_obj) => return Ok(err_obj.clone()),
+        let timeout = if args.len() > 2 {
+            match &*args[2].borrow() {
+                Object::Int(int_obj) => Some(int_obj.value),
+                other_type => {
+                    return Err(RuntimeSignal::Panic(PanicObj::new(
+                        PanicType::WrongArgumentType,
+                        format!(
+                            "unexpected parameter type for __tcp_connect() timeout parameter. Expected: 'int', got: '{}'",
+                            other_type.get_type()
+                        ),
+                        state,
+                    )));
+                }
+            }
+        } else {
+            None
+        };
+
+        let wrapper = if timeout == None {
+            match TCPSocketWrapper::new_with_connect(addr, port_as_u16, state) {
+                Ok(wrapper) => wrapper,
+                Err(err_obj) => return Ok(err_obj.clone()),
+            }
+        } else {
+            match TCPSocketWrapper::new_with_connect_timeout(
+                addr,
+                port_as_u16,
+                std::time::Duration::from_millis(timeout.unwrap() as u64),
+                state,
+            ) {
+                Ok(wrapper) => wrapper,
+                Err(err_obj) => return Ok(err_obj.clone()),
+            }
         };
 
         Ok(new_objectref(Object::Native(Box::new(

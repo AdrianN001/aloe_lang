@@ -1,4 +1,4 @@
-use std::println;
+use std::{eprintln, io::Write, println};
 
 use crate::terminal::formatter::TerminalTextFormatter;
 
@@ -17,7 +17,6 @@ impl TerminalHandler {
     }
 
     pub fn flush() {
-        use std::io::Write;
         std::io::stdout().flush().unwrap();
     }
 

@@ -5,7 +5,7 @@ use crate::{
         ObjectRef,
         error::{Error, panic_type::PanicType},
         future::task::TaskRef,
-        state::StateRef,
+        state::{InterpreterState, StateRef},
     },
     terminal::formatter::TerminalTextFormatter,
 };
@@ -27,7 +27,7 @@ pub enum RuntimeSignal {
 #[derive(PartialEq, Eq, Clone, Debug)]
 pub struct PanicObj {
     pub value: String,
-    pub state: StateRef,
+    pub state: InterpreterState,
     pub panic_type: PanicType,
 
     tip: Option<String>,
@@ -38,7 +38,7 @@ impl PanicObj {
         Self {
             value,
             panic_type: type_of,
-            state: state.clone(),
+            state: state.borrow().clone(),
             tip: None,
         }
     }
@@ -46,7 +46,7 @@ impl PanicObj {
         Self {
             panic_type: type_of,
             value: value.into(),
-            state: state.clone(),
+            state: state.borrow().clone(),
             tip: None,
         }
     }
@@ -60,26 +60,25 @@ impl PanicObj {
         Self {
             panic_type: PanicType::Propagation,
             value: error.value.to_string(),
-            state: state.clone(),
+            state: state.borrow().clone(),
             tip: None,
         }
     }
 
     pub fn inspect(&self) -> String {
         let mut buffer = String::new();
-        let state_borrow = self.state.borrow();
 
         buffer.push_str(&TerminalTextFormatter::to_underlined("Stack trace:"));
         buffer.push_str("\n\t at ");
-        if state_borrow.stack.is_empty() {
+        if self.state.stack.is_empty() {
             buffer.push_str("<global>");
         } else {
-            buffer.push_str(&state_borrow.collect_as_stack_trace().join("\n\t at "));
+            buffer.push_str(&self.state.collect_as_stack_trace().join("\n\t at "));
         }
         buffer.push('\n');
         buffer.push_str(&format!(
             "line {}, {:?}Panic: {}",
-            TerminalTextFormatter::to_bold(&state_borrow.current_line.to_string()),
+            TerminalTextFormatter::to_bold(&self.state.current_line.to_string()),
             self.panic_type,
             self.value
         ));

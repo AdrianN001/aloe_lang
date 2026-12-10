@@ -1,12 +1,12 @@
 pub mod error_type;
 pub mod panic_type;
 
-use crate::object::{error::error_type::ErrorType, state::StateRef};
+use crate::object::{error::error_type::ErrorType, state::InterpreterState};
 
 #[derive(Clone, Debug)]
 pub struct Error {
     pub value: String,
-    pub state: StateRef,
+    pub state: InterpreterState,
     pub type_of: ErrorType,
 }
 
@@ -17,14 +17,13 @@ impl Error {
 
     pub fn inspect(&self) -> String {
         let mut buffer = String::new();
-        let state_borrow = self.state.borrow();
 
         buffer.push_str("Stack trace:");
         buffer.push_str("\n\t at ");
-        if state_borrow.stack.is_empty() {
+        if self.state.stack.is_empty() {
             buffer.push_str("<global>");
         } else {
-            buffer.push_str(&state_borrow.collect_as_stack_trace().join("\n\t at "));
+            buffer.push_str(&self.state.collect_as_stack_trace().join("\n\t at "));
         }
 
         buffer.push('\n');
@@ -32,13 +31,13 @@ impl Error {
             ErrorType::CustomError(custom_error) => {
                 buffer.push_str(&format!(
                     "line {}, *{}Error: {}",
-                    state_borrow.current_line, custom_error, self.value
+                    self.state.current_line, custom_error, self.value
                 ));
             }
             other_err_type => {
                 buffer.push_str(&format!(
                     "line {}, {:?}Error: {}",
-                    state_borrow.current_line, other_err_type, self.value
+                    self.state.current_line, other_err_type, self.value
                 ));
             }
         }

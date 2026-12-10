@@ -99,7 +99,7 @@ impl Object {
         Object::Error(Box::new(Error {
             type_of,
             value: error_value,
-            state: state.clone(),
+            state: state.borrow().clone(),
         }))
     }
 

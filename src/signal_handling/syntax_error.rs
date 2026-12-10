@@ -3,5 +3,5 @@ use crate::{
 };
 
 pub fn handle_syntax_error_signal(syntax_error: SyntaxError) {
-    TerminalHandler::write(&syntax_error.to_string());
+    TerminalHandler::writeln(&syntax_error.to_string());
 }

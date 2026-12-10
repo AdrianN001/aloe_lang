@@ -20,6 +20,7 @@ struct Cli {
 enum Command {
     Run {
         file: Option<PathBuf>,
+        args: Vec<String>, // ignored
 
         #[arg(short, long)]
         artifact: bool,
@@ -54,6 +55,7 @@ pub fn parse_cli() -> Result<(), RuntimeSignal> {
     match cli.command {
         Command::Run {
             file: file_opt,
+            args: _args,
             artifact,
         } => match file_opt {
             Some(file) => {

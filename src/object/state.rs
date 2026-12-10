@@ -6,7 +6,7 @@ mod call_frame;
 
 pub type StateRef = Rc<RefCell<InterpreterState>>;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct InterpreterState {
     pub stack: Vec<CallFrame>,
     pub current_line: usize,
@@ -37,7 +37,7 @@ impl InterpreterState {
             .rev()
             .map(|call_frame| {
                 format!(
-                    "{} at line {}",
+                    "{} (line {})",
                     call_frame.name.clone(),
                     call_frame.function_call_line
                 )
